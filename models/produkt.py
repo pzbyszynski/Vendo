@@ -63,7 +63,10 @@ def utworz_produkt_szkic_ai(uzytkownik_id, slowo_kluczowe, kod_kreskowy, url_zdj
 
 def zaktualizuj_produkt(produkt_id, uzytkownik_id, ostateczny_tytul, ostateczny_opis, ostateczna_cena, status):
     """Waliduje dane biznesowe i aktualizuje produkt w bazie (F03)."""
-    if not ostateczny_tytul or not ostateczny_opis:
+    tytul_clean = (ostateczny_tytul or "").strip()
+    opis_clean = (ostateczny_opis or "").strip()
+
+    if not tytul_clean or not opis_clean:
         return False, "Tytuł i opis nie mogą być puste!"
         
     try:
@@ -79,7 +82,7 @@ def zaktualizuj_produkt(produkt_id, uzytkownik_id, ostateczny_tytul, ostateczny_
         UPDATE produkt 
         SET ostateczny_tytul = ?, ostateczny_opis = ?, ostateczna_cena = ?, status = ?
         WHERE id = ? AND uzytkownik_id = ?
-    ''', (ostateczny_tytul, ostateczny_opis, cena_val, status, produkt_id, uzytkownik_id))
+    ''', (tytul_clean, opis_clean, cena_val, status, produkt_id, uzytkownik_id))
     conn.commit()
     conn.close()
     return True, "Zapisano pomyślnie zmiany w produkcie."
