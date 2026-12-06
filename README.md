@@ -82,3 +82,4 @@ Aplikacja będzie dostępna pod adresem: http://127.0.0.1:5000 [cite: 9].
 * **Decyzje architektoniczne (ADR):** [001 – Walidacja ceny w modelu](docs/decyzje/001-walidacja-ceny.md)
 * **Rejestr Promptów MVC v1.0:** [Prompty MVC v1.0](docs/prompty-mvc-v1.0.md)
 * **Wyniki Testów MVP 1.0:** [Testy v1.0](docs/testy-v1.0.md)
+* **Wymagania wersji 1.1:** [Wymagania v1.1](docs/wymagania-v1.1.md)
