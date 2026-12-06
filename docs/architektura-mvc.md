@@ -1,44 +1,27 @@
-# Architektura MVC w projekcie Vendo (Wersja v1.0.0)
+# Architektura MVC – Projekt Vendo
 
-## 1. Podział odpowiedzialności (MVC)
-Wersja v1.0.0 aplikacji Vendo została ustrukturyzowana według wzorca architektury MVC (Model-View-Controller) w celu rozdzielenia logiki przetwarzania danych, 
-sterowania aplikacją oraz prezentacji interfejsu [cite: 12, 13].
+## Moduły i odpowiedzialności (Wersja działająca – v1.0)
+* **Punkt startowy:** [app.py](../app.py) – inicjalizuje aplikację Flask oraz rejestruje Blueprint kontrolera produktów.
+* **Kontroler:** [produkty.py](../controllers/produkty.py) – odbiera żądania HTTP (`GET /`, `GET/POST /nowy`, `GET/POST /edycja/<id>`, `POST /usun/<id>`), pobiera dane z formularzy, wywołuje funkcje modelu i przekazuje wynik do szablonów lub przekierowań.
+* **Model:** [produkt.py](../models/produkt.py) – realizuje logikę biznesową (generowanie propozycji AI, walidację tytułu, opisu oraz ceny `> 0 PLN`) i wykonuje parametryzowane zapytania SQL przez moduł połączenia.
+* **Warstwa bazy danych:** [db.py](../db.py) oraz [init_db.py](../init_db.py) – zarządzają połączeniem z lokalną bazą SQLite (`vendo.db`) z włączoną kontrolą kluczy obcych (`PRAGMA foreign_keys = ON`) oraz schematem tabel `uzytkownik`, `produkt` i `zdjecie_produktu`.
+* **Widoki:** [base.html](../templates/base.html) oraz katalog [templates/produkty/](../templates/produkty/) (`w01_magazyn.html`, `w02_nowy_ai.html`, `w03_edycja.html`) – odpowiadają za prezentację listy magazynu, formularzy oraz komunikatów błędów i sukcesu.
+* **Testy jednostkowe:** [test_produkt_model.py](../tests/test_produkt_model.py) – weryfikują reguły walidacji w modelu na izolowanej, tymczasowej bazie SQLite.
 
-| Warstwa | Odpowiedzialność | Pliki w projekcie |
-| :--- | :--- | :--- |
-| **Model (M)** | Zarządzanie danymi w bazie SQLite, realizacja zapytań SQL, walidacja reguł biznesowych (np. cena > 0) oraz generowanie propozycji AI. | `models/produkt.py`, `db.py` |
-| **Widok (V)** | Szablony HTML (Jinja2) odpowiadające za wyświetlanie danych użytkownikowi, formularze wejściowe oraz komunikaty błędów/sukcesu. | `templates/base.html`, `templates/produkty/w01_magazyn.html`, `w02_nowy_ai.html`, `w03_edycja.html` |
-| **Kontroler (C)** | Obsługa tras HTTP (GET/POST), odbieranie parametrów żądań, wywoływanie odpowiednich funkcji z modelu i przekazywanie wyników do widoku lub przekierowań. | `controllers/produkty.py`, `app.py` |
+## Elementy planowane (Iteracja v2 – poza obecnym kodem)
+* **Moduł przesyłek (`models/przesylka.py`, `controllers/przesylki.py`):** Generowanie etykiet kurierskich PDF (`F05`) oraz zamawianie odbiorów kurierskich (`F06`) na podstawie nowej tabeli `przesylka`.
+* **Moduł analityki (`W04`):** Zestawienie zysków ze sprzedaży produktów o statusie `Sprzedany` (`F07`).
 
----
+## Zależności między modułami
+* Kontroler wywołuje funkcje z Modelu i renderuje Widoki HTML.
+* Model korzysta z modułu `db.py` do odczytu i zapisu rekordów w bazie SQLite.
+* Widoki są niezależne od bazy danych – otrzymują wyłącznie gotowe zmienne przekazane przez Kontroler.
 
-## 2. Mapa plików projektu
-```text
-vendo/
-├── controllers/
-│   ├── __init__.py
-│   └── produkty.py          # Blueprint kontrolera dla tras / i /nowy, /edycja, /usun
-├── models/
-│   ├── __init__.py
-│   └── produkt.py           # Model danych: zapytania SQL, logiki biznesowa i walidacja
-├── templates/
-│   ├── base.html            # Szablon bazowy ze spójną nawigacją i alertami
-│   └── produkty/
-│       ├── w01_magazyn.html # Widok listy i filtrowania magazynu (W01)
-│       ├── w02_nowy_ai.html # Widok formularza wyliczania treści z AI (W02)
-│       └── w03_edycja.html  # Widok edycji i szczegółów przedmiotu (W03)
-├── static/
-│   └── style.css            # Arkusz stylów CSS
-├── docs/
-│   ├── roadmap-v1.md
-│   ├── technologie.md
-│   ├── prompty-v1.md
-│   ├── testy-v1.md
-│   ├── architektura-mvc.md  # Niniejsza mapa MVC
-│   ├── prompty-mvc-v1.0.md  # Rejestr promptów i techniki inżynierii promptów
-│   └── testy-v1.0.md       # Rzeczywiste wyniki testów wersji MVP 1.0
-├── app.py                   # Plik startowy rejestrujący kontrolery (Blueprint)
-├── db.py                    # Moduł połączenia z bazą SQLite i PRAGMA
-├── init_db.py               # Inicjalizacja schematu bazy i użytkownika demo nr 1
-├── README.md                # Dokumentacja główna i instrukcja uruchomienia v1.0.0
-└── requirements.txt
+```mermaid
+flowchart LR
+    U[Użytkownik] --> K[Kontroler: controllers/produkty.py]
+    K --> M[Model: models/produkt.py]
+    M --> DB[Moduł DB: db.py]
+    DB --> SQL[(Baza SQLite: vendo.db)]
+    K --> W[Widok: templates/produkty/]
+```
