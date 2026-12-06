@@ -71,3 +71,14 @@ python init_db.py
 python app.py
 ```
 Aplikacja będzie dostępna pod adresem: http://127.0.0.1:5000 [cite: 9].
+
+## Dokumentacja Projektu
+* **Instrukcje dla agentów kodowania:** [AGENTS.md](AGENTS.md)
+* **Karta Projektu:** [README.md](README.md)
+* **Roadmapa v1:** [Roadmapa v1](docs/roadmap-v1.md)
+* **Opis Technologii:** [Technologie](docs/technologie.md)
+* **Architektura MVC:** [Architektura MVC](docs/architektura-mvc.md)
+* **Przepływy funkcji i weryfikacja:** [Przepływy funkcji](docs/przeplywy.md)
+* **Decyzje architektoniczne (ADR):** [001 – Walidacja ceny w modelu](docs/decyzje/001-walidacja-ceny.md)
+* **Rejestr Promptów MVC v1.0:** [Prompty MVC v1.0](docs/prompty-mvc-v1.0.md)
+* **Wyniki Testów MVP 1.0:** [Testy v1.0](docs/testy-v1.0.md)
